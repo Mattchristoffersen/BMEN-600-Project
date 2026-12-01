@@ -1,13 +1,13 @@
-"""Midterm progress check: sample, data quality, speed overlap and a first look at
-co-contraction (descriptive only, no hypothesis tests yet).
+"""Sample, data quality and speed overlap: report Table 1, the analysis set and the
+age-matching. Also makes midterm Table 2 and midterm Figure 1 (descriptive only).
 
 Run after src/build_participants.py and src/compute_outcomes.py.
 
 Outputs
-  results/tables/table1_sample_and_quality.csv
-  results/tables/table2_cci_by_group.csv
-  results/tables/fig1_points.csv              (data behind Figure 1)
-  results/figures/fig1_ankle_cci_vs_speed.png
+  results/tables/table1_sample_and_quality.csv  (report Table 1)
+  results/tables/table2_cci_by_group.csv        (midterm Table 2)
+  results/tables/fig1_points.csv                (data behind midterm Figure 1)
+  results/figures/fig1_ankle_cci_vs_speed.png   (midterm Figure 1)
 """
 from pathlib import Path
 
@@ -65,24 +65,27 @@ def main() -> None:
     slowest_ab = ab_use.speed_mps.min()
     overlap = st_use[st_use.speed_mps >= slowest_ab]
 
-    # Table 1: sample and data quality
+    # Report Table 1: sample and data quality
+    women = lambda d: int((d.sex == "F").sum())
+    fast = lambda d: int((d.speed_mps >= slowest_ab).sum())
     strides = outcomes.groupby(["group"]).n_strides.median()
     t1 = pd.DataFrame({
         "Stroke": [50, 47, int((st.emg_any_paretic | st["emg_any_non-paretic"]).sum()),
-                   len(st_use), f"{st_use.age.median():.0f} ({st_use.age.min():.0f}–{st_use.age.max():.0f})",
-                   med_iqr(st_use.speed_mps, 2), f"{int(strides['stroke'])}", len(overlap)],
-        "Able-bodied (all with EMG)": [138, 111, int((ab.emg_any_left | ab.emg_any_right).sum()), len(ab_use),
+                   len(st_use), women(st_use), f"{st_use.age.median():.0f} ({st_use.age.min():.0f}–{st_use.age.max():.0f})",
+                   med_iqr(st_use.speed_mps, 2), f"{int(strides['stroke'])}", fast(st_use)],
+        "Able-bodied (all with EMG)": [138, 111, int((ab.emg_any_left | ab.emg_any_right).sum()), len(ab_use), women(ab_use),
                                        f"{ab_use.age.median():.0f} ({ab_use.age.min():.0f}–{ab_use.age.max():.0f})",
-                                       med_iqr(ab_use.speed_mps, 2), f"{int(strides['able-bodied'])}", "—"],
-        "Able-bodied (age-matched)": ["—", "—", "—", len(ab_matched),
+                                       med_iqr(ab_use.speed_mps, 2), f"{int(strides['able-bodied'])}", fast(ab_use)],
+        "Able-bodied (age-matched)": ["—", "—", "—", len(ab_matched), women(ab_matched),
                                       f"{ab_matched.age.median():.0f} ({ab_matched.age.min():.0f}–{ab_matched.age.max():.0f})",
-                                      med_iqr(ab_matched.speed_mps, 2), "—", "—"],
+                                      med_iqr(ab_matched.speed_mps, 2), "—", fast(ab_matched)],
     }, index=["Participants in dataset", "With EMG (paper)", "With any EMG in MAT file",
-              "Analysis set", "Age, years: median (range)", "Speed, m/s: median [IQR]",
-              "Strides per leg: median", f"Stroke at or above slowest able-bodied speed ({slowest_ab:.2f} m/s)"])
+              "Analysis set", "Women in analysis set", "Age, years: median (range)",
+              "Walking speed, m/s: median [IQR]",
+              "Strides per leg: median", f"At or above {slowest_ab:.2f} m/s (slowest able-bodied speed)"])
     t1.to_csv(TABLES / "table1_sample_and_quality.csv")
 
-    # Table 2: CCI by group (descriptive) and correlation with speed
+    # Midterm Table 2: CCI by group (descriptive) and correlation with speed
     rows = []
     for p in PAIRS:
         rows.append({"pair": p,
@@ -94,7 +97,7 @@ def main() -> None:
                      "rho_speed_AB_all": round(spearmanr(ab_use.speed_mps, ab_use[f"CCI_{p}"], nan_policy="omit")[0], 2)})
     pd.DataFrame(rows).to_csv(TABLES / "table2_cci_by_group.csv", index=False)
 
-    # Figure 1: ankle CCI against walking speed
+    # Midterm Figure 1: ankle CCI against walking speed
     pts = pd.concat([
         pd.DataFrame({"id": ab_use.id, "series": "Able-bodied", "speed_mps": ab_use.speed_mps,
                       "cci": ab_use.CCI_TA_GAS, "age_matched": ab_use.id.isin(ab_matched.id)}),
