@@ -41,13 +41,18 @@ def fig3(st, matched):
         strip(ax, 0, st[f"CCI_{p}_P"].values, C_P, rng)
         strip(ax, 1, st[f"CCI_{p}_N"].values, C_N, rng)
         strip(ax, 2, matched[f"CCI_{p}"].values, C_AB, rng)
-        ax.set_xticks([0, 1, 2], ["Paretic", "Non-\nparetic", "Able-bodied\n(age-matched)"], fontsize=8)
-        ax.set_title(PAIR_LABEL[p], fontsize=10)
+        # n is shown per group because some survivors lack valid EMG for one leg of a pair
+        n = [int(v.notna().sum()) for v in (st[f"CCI_{p}_P"], st[f"CCI_{p}_N"], matched[f"CCI_{p}"])]
+        ax.set_xticks([0, 1, 2], [f"{lab}\n(n = {k})" for lab, k in
+                                  zip(["Paretic", "Non-paretic", "Able-bodied"], n)], fontsize=9)
+        ax.tick_params(axis="y", labelsize=10)
+        ax.set_xlim(-0.5, 2.5)
+        ax.set_title(PAIR_LABEL[p], fontsize=12)
         ax.spines[["top", "right"]].set_visible(False)
-    axes[0].set_ylabel("Co-contraction index (%)")
-    fig.text(0.01, 0.01, f"One dot per participant (stroke n = {len(st)}, age-matched able-bodied n = "
-             f"{len(matched)}). Black: median and IQR.", fontsize=7, color="0.35")
-    fig.tight_layout(rect=(0, 0.04, 1, 1))
+    axes[0].set_ylabel("Co-contraction index (%)", fontsize=11)
+    fig.text(0.01, 0.01, "One dot per participant. Able-bodied adults are age-matched. "
+             "Black: median and IQR.", fontsize=10, color="0.35")
+    fig.tight_layout(rect=(0, 0.06, 1, 1))
     fig.savefig(FIGS / "fig3_cci_by_group.png")
 
 
