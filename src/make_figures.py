@@ -94,21 +94,25 @@ def fig5(st, ab):
         for d, col, c, lab in [(ab, f"CCI_{p}", C_AB, "Able-bodied"), (st, f"CCI_{p}_P", C_P, "Stroke, paretic")]:
             x, y = d.speed_mps.values, d[col].values
             ok = ~np.isnan(y)
-            ax.scatter(x[ok], y[ok], s=10, color=c, alpha=0.8, lw=0, label=f"{lab} (n = {ok.sum()})")
+            ax.scatter(x[ok], y[ok], s=14, color=c, alpha=0.8, lw=0, label=f"{lab} (n = {ok.sum()})")
             b = np.polyfit(x[ok], y[ok], 1)
             xs = np.linspace(x[ok].min(), x[ok].max(), 2)
             ax.plot(xs, np.polyval(b, xs), color=c, lw=1.5)
         ax.axvspan(0, slowest, color="0.94", zorder=0)
         ax.axvline(slowest, color="0.3", ls="--", lw=0.8)
-        ax.set_title(PAIR_LABEL[p], fontsize=10)
-        ax.set_xlabel("Walking speed (m/s)")
+        ax.set_title(PAIR_LABEL[p], fontsize=14)
+        ax.set_xlabel("Walking speed (m/s)", fontsize=13)
+        ax.tick_params(labelsize=12)
+        # each panel has its own legend because n differs between pairs (42 or 43 survivors)
+        ax.set_ylim(0, 85)
+        ax.legend(facecolor="white", framealpha=0.9, edgecolor="none", fontsize=11, loc="lower left",
+                  handletextpad=0.1, borderpad=0.1, borderaxespad=0.1, labelspacing=0.1, markerscale=1.5)
         ax.set_xlim(0, 1.7)
         ax.spines[["top", "right"]].set_visible(False)
-    axes[0].set_ylabel("Co-contraction index (%)")
-    axes[0].legend(frameon=False, fontsize=7, loc="lower left")
+    axes[0].set_ylabel("Co-contraction index (%)", fontsize=13)
     fig.text(0.01, 0.01, f"Shaded: slower than any able-bodied adult (< {slowest:.2f} m/s). "
-             "Lines: least-squares fit within each group.", fontsize=7, color="0.35")
-    fig.tight_layout(rect=(0, 0.05, 1, 1))
+             "Lines: least-squares fit within each group.", fontsize=11, color="0.35")
+    fig.tight_layout(rect=(0, 0.07, 1, 1))
     fig.savefig(FIGS / "fig5_cci_vs_speed.png")
 
 

@@ -7,7 +7,7 @@ Yohan Min
 Perpetual Ogedegbe  
 
 ## Research question
-Compared with age-matched able-bodied adults, do subacute stroke survivors show more co-contraction of knee (VL–BF, VL–ST) and ankle (TA–GAS) muscle pairs on the paretic side during walking, and does any difference remain after accounting for walking speed?
+In subacute stroke survivors (within five months of onset), is co-contraction of knee (VL–BF, VL–ST) and ankle (TA–GAS) muscle pairs during walking higher on the paretic leg than in age-matched able-bodied adults and than on the non-paretic leg, and does any difference remain once walking speed is accounted for?
 
 ## Final report outputs
 Every table and figure in the final report is made by a script in `src/`. Run the scripts in the order given in [How to run the analysis](#how-to-run-the-analysis).
